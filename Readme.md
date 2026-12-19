@@ -38,37 +38,7 @@ Industrial-commerce/
     └── script.js
 ```
 
-## Installation and Setup
 
-1. Clone the repository:
-
-   `git clone https://github.com/Janhavi14Dhobale/Industrial-commerce.git`
-
-2. Navigate into the project folder:
-
-   `cd Industrial-commerce`
-
-3. Install dependencies:
-
-   `pip install -r requirements.txt`
-
-4. Create a `.env` file in the root directory and configure:
-
-   ```env
-   SUPABASE_URL=your_supabase_url
-   SUPABASE_KEY=your_supabase_publishable_key
-   ```
-
-5. Run the application:
-
-   `python app.py`
-
-6. Open your browser at:
-
-   `http://127.0.0.1:5000`
-
-## Deployment
-The application is configured for deployment using Render. Add the Supabase environment variables in the Render dashboard.
 
 ## Security Note
 Supabase credentials are not included in this repository. Users must configure their own environment variables.
