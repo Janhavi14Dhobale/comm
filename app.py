@@ -6,59 +6,42 @@ from db import (
     add_part,
     add_request,
     get_requests,
+    get_request_by_tracking_code,
     process_request
 )
 
 app = Flask(__name__)
 
 
-# -----------------------------------
-# HOME PAGE
-# -----------------------------------
-
 @app.route("/")
 def home():
     return render_template("index.html")
 
 
-# -----------------------------------
-# GET ALL SPARE PARTS
-# -----------------------------------
-
+# Fetch all spare parts
 @app.route("/api/parts", methods=["GET"])
 def fetch_parts():
     try:
         return jsonify(get_parts()), 200
-
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
 
-# -----------------------------------
-# ADD A NEW SPARE PART
-# -----------------------------------
-
+# Add a spare part
 @app.route("/api/parts", methods=["POST"])
 def create_part():
     try:
         data = request.get_json()
-
         required_fields = [
-            "name",
-            "category",
-            "supplier",
-            "location",
-            "quantity",
-            "price"
+            "name", "category", "supplier",
+            "location", "quantity", "price"
         ]
 
         if not data or any(
             field not in data or data[field] in (None, "")
             for field in required_fields
         ):
-            return jsonify({
-                "error": "All fields are required."
-            }), 400
+            return jsonify({"error": "All fields are required."}), 400
 
         try:
             quantity = int(data["quantity"])
@@ -86,42 +69,31 @@ def create_part():
         return jsonify({"error": str(e)}), 500
 
 
-# -----------------------------------
-# GET SAVED REQUESTS
-# -----------------------------------
-
+# Fetch all requests
 @app.route("/api/requests", methods=["GET"])
 def fetch_requests():
     try:
         return jsonify(get_requests()), 200
-
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
 
-# -----------------------------------
-# SUBMIT A PART REQUEST
-# -----------------------------------
-
+# Submit a new request
 @app.route("/api/requests", methods=["POST"])
 def create_request():
     try:
         data = request.get_json()
 
         required_fields = [
-            "part_id",
-            "requester_name",
-            "requester_location",
-            "quantity"
+            "part_id", "requester_name",
+            "requester_location", "quantity"
         ]
 
         if not data or any(
             field not in data or data[field] in (None, "")
             for field in required_fields
         ):
-            return jsonify({
-                "error": "All fields are required."
-            }), 400
+            return jsonify({"error": "All fields are required."}), 400
 
         try:
             data["part_id"] = int(data["part_id"])
@@ -148,24 +120,44 @@ def create_request():
                 "error": "Requester name and location are required."
             }), 400
 
-        # Save new request with Pending status
         data["status"] = "Pending"
 
         result = add_request(data)
 
         return jsonify({
             "message": "Request submitted successfully.",
-            "request": result
+            "request": result[0] if result else None
         }), 201
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
 
-# -----------------------------------
-# SUPPLIER APPROVES OR REJECTS REQUEST
-# -----------------------------------
+# Track a request using its tracking ID
+@app.route("/api/track/<string:tracking_code>", methods=["GET"])
+def track_request(tracking_code):
+    try:
+        tracking_code = tracking_code.strip().upper()
 
+        if not tracking_code:
+            return jsonify({
+                "error": "Please enter a tracking ID."
+            }), 400
+
+        result = get_request_by_tracking_code(tracking_code)
+
+        if not result:
+            return jsonify({
+                "error": "No request found with this tracking ID."
+            }), 404
+
+        return jsonify(result), 200
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+# Approve or reject a request
 @app.route(
     "/api/requests/<int:request_id>/decision",
     methods=["POST"]
@@ -173,7 +165,6 @@ def create_request():
 def decide_request(request_id):
     try:
         data = request.get_json() or {}
-
         decision = data.get("decision")
 
         if decision not in ["Approved", "Rejected"]:
@@ -189,14 +180,8 @@ def decide_request(request_id):
         }), 200
 
     except Exception as e:
-        return jsonify({
-            "error": str(e)
-        }), 400
+        return jsonify({"error": str(e)}), 400
 
-
-# -----------------------------------
-# RUN APPLICATION
-# -----------------------------------
 
 if __name__ == "__main__":
     app.run(debug=True)

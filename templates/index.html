@@ -274,6 +274,96 @@
             border-radius: 12px;
         }
 
+        /* CUSTOMER TRACKING */
+
+        .tracking-section {
+            margin: 30px 0;
+            background: white;
+            padding: 25px;
+            border: 1px solid #e5eaf1;
+            border-radius: 13px;
+            box-shadow: 0 4px 15px rgba(20, 40, 70, 0.04);
+        }
+
+        .tracking-section h2 {
+            font-size: 21px;
+            margin-bottom: 8px;
+        }
+
+        .tracking-section > p {
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        .tracking-search {
+            display: flex;
+            gap: 10px;
+        }
+
+        .tracking-search input {
+            flex: 1;
+        }
+
+        .tracking-result {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f3f7fa;
+            border-radius: 10px;
+            border: 1px solid #e5eaf1;
+        }
+
+        .tracking-result h3 {
+            margin-bottom: 12px;
+            color: #10243e;
+        }
+
+        .tracking-result p {
+            font-size: 13px;
+            color: #52647a;
+            margin: 9px 0;
+        }
+
+        .tracking-result strong {
+            color: #10243e;
+        }
+
+        .tracking-id {
+            color: #087f75 !important;
+            font-weight: 750;
+            font-size: 16px !important;
+            letter-spacing: 1px;
+        }
+
+        .tracking-status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            margin-top: 10px;
+            font-size: 12px;
+            font-weight: 750;
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .tracking-status.approved {
+            background: #e6f7ef;
+            color: #087f60;
+        }
+
+        .tracking-status.rejected {
+            background: #feeceb;
+            color: #b42318;
+        }
+
+        .tracking-error {
+            display: none;
+            margin-top: 15px;
+            color: #b42318;
+            font-size: 13px;
+        }
+
         .requests-section {
             margin-top: 38px;
             background: white;
@@ -422,6 +512,10 @@
             .welcome h1 {
                 font-size: 23px;
             }
+
+            .tracking-search {
+                flex-direction: column;
+            }
         }
     </style>
 </head>
@@ -461,6 +555,48 @@
                 <div class="stat-icon">📨</div>
                 <p>Part Requests</p>
                 <h2 id="urgentCount">0</h2>
+            </div>
+        </section>
+
+        <!-- Customer request tracking -->
+        <section class="tracking-section">
+            <h2>🔎 Track Your Part Request</h2>
+            <p>Enter the tracking ID you received after submitting your spare-part request.</p>
+
+            <div class="tracking-search">
+                <input
+                    type="text"
+                    id="trackingInput"
+                    placeholder="Enter tracking ID (e.g. SL-A1B2C3D4)"
+                    autocomplete="off"
+                >
+
+                <button
+                    class="primary-btn"
+                    id="trackButton"
+                    onclick="trackRequest()"
+                >
+                    Track Request
+                </button>
+            </div>
+
+            <p class="tracking-error" id="trackingError"></p>
+
+            <div class="tracking-result" id="trackingResult">
+                <h3>Request Details</h3>
+
+                <p class="tracking-id">
+                    Tracking ID: <span id="trackedCode"></span>
+                </p>
+
+                <p>Spare Part: <strong id="trackedPart"></strong></p>
+                <p>Supplier: <strong id="trackedSupplier"></strong></p>
+                <p>Supplier Location: <strong id="trackedLocation"></strong></p>
+                <p>Requested Quantity: <strong id="trackedQuantity"></strong></p>
+                <p>Customer: <strong id="trackedCustomer"></strong></p>
+                <p>Request Date: <strong id="trackedDate"></strong></p>
+
+                <span class="tracking-status" id="trackedStatus"></span>
             </div>
         </section>
 
@@ -506,11 +642,11 @@
             </div>
         </section>
 
-        <!-- Requests -->
+        <!-- Supplier request management -->
         <section class="requests-section">
             <h2>My Part Requests</h2>
             <p class="request-message" id="requestMessage">
-                No requests placed during this session.
+                Loading requests...
             </p>
             <div id="requestList"></div>
         </section>

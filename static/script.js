@@ -124,7 +124,7 @@ function displayParts(data) {
 // -----------------------------------
 
 function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, char => ({
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
@@ -432,7 +432,27 @@ async function requestPart(id) {
             );
         }
 
-        alert("Request submitted successfully! Awaiting supplier approval.");
+        const newRequest = result.request;
+        const trackingCode = newRequest?.tracking_code;
+
+        if (!trackingCode) {
+            alert(
+                "Request submitted, but the tracking ID was not returned. " +
+                "Please check the request history."
+            );
+        } else {
+            alert(
+                "Request submitted successfully!\n\n" +
+                "Your Tracking ID is:\n\n" +
+                trackingCode +
+                "\n\nSave this ID to track your request later."
+            );
+
+            document.getElementById("trackingInput").value =
+                trackingCode;
+
+            await trackRequest();
+        }
 
         await loadRequests();
 
@@ -441,6 +461,113 @@ async function requestPart(id) {
         alert("Error submitting request: " + error.message);
     }
 }
+
+
+// -----------------------------------
+// CUSTOMER TRACKS REQUEST
+// -----------------------------------
+
+async function trackRequest() {
+    const input = document.getElementById("trackingInput");
+    const button = document.getElementById("trackButton");
+    const resultBox = document.getElementById("trackingResult");
+    const errorBox = document.getElementById("trackingError");
+
+    const trackingCode = input.value.trim().toUpperCase();
+
+    resultBox.style.display = "none";
+    errorBox.style.display = "none";
+
+    if (!trackingCode) {
+        errorBox.innerText = "Please enter your tracking ID.";
+        errorBox.style.display = "block";
+        return;
+    }
+
+    button.disabled = true;
+    button.innerText = "Searching...";
+
+    try {
+        const response = await fetch(
+            `/api/track/${encodeURIComponent(trackingCode)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.error || "Unable to find this request."
+            );
+        }
+
+        document.getElementById("trackedCode").innerText =
+            data.tracking_code;
+
+        document.getElementById("trackedPart").innerText =
+            data.parts?.name || "Not available";
+
+        document.getElementById("trackedSupplier").innerText =
+            data.parts?.supplier || "Not available";
+
+        document.getElementById("trackedLocation").innerText =
+            data.parts?.location || "Not available";
+
+        document.getElementById("trackedQuantity").innerText =
+            Number(data.quantity) + " units";
+
+        document.getElementById("trackedCustomer").innerText =
+            data.requester_name || "Not available";
+
+        document.getElementById("trackedDate").innerText =
+            data.created_at
+                ? new Date(data.created_at).toLocaleString("en-IN")
+                : "Not available";
+
+        const statusElement =
+            document.getElementById("trackedStatus");
+
+        const status = data.status || "Pending";
+
+        statusElement.innerText = status.toUpperCase();
+        statusElement.className = "tracking-status";
+
+        if (status === "Approved") {
+            statusElement.classList.add("approved");
+        } else if (status === "Rejected") {
+            statusElement.classList.add("rejected");
+        }
+
+        resultBox.style.display = "block";
+
+        resultBox.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest"
+        });
+
+    } catch (error) {
+        console.error("Tracking error:", error);
+
+        errorBox.innerText = error.message;
+        errorBox.style.display = "block";
+
+    } finally {
+        button.disabled = false;
+        button.innerText = "Track Request";
+    }
+}
+
+
+// Allow Enter key to track a request
+document.addEventListener("DOMContentLoaded", () => {
+    const trackingInput =
+        document.getElementById("trackingInput");
+
+    trackingInput.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            trackRequest();
+        }
+    });
+});
 
 
 // -----------------------------------
@@ -493,7 +620,6 @@ async function processRequest(requestId, decision) {
                 : "No inventory was deducted.")
         );
 
-        // Refresh inventory and request history
         await Promise.all([
             loadParts(),
             loadRequests()
@@ -521,7 +647,6 @@ function renderRequests() {
     const message =
         document.getElementById("requestMessage");
 
-    // Change the existing section heading
     const heading = document.querySelector(
         ".requests-section h2"
     );
@@ -550,7 +675,6 @@ function renderRequests() {
 
     requests.forEach(request => {
         const part = request.parts || {};
-
         const status = request.status || "Pending";
 
         const date = request.created_at
@@ -568,6 +692,11 @@ function renderRequests() {
 
             <p>
                 Request ID: #${Number(request.id)}
+            </p>
+
+            <p>
+                Tracking ID:
+                <strong>${escapeHTML(request.tracking_code || "Unavailable")}</strong>
             </p>
 
             <p>
@@ -614,7 +743,6 @@ function renderRequests() {
                 <button
                     class="request-btn"
                     data-request-id="${Number(request.id)}"
-                    data-decision="Approved"
                     style="background:#087f60;margin-top:12px;margin-right:8px;"
                 >
                     Approve
@@ -623,20 +751,20 @@ function renderRequests() {
                 <button
                     class="request-btn"
                     data-request-id="${Number(request.id)}"
-                    data-decision="Rejected"
                     style="background:#b42318;margin-top:12px;"
                 >
                     Reject
                 </button>
             `;
 
-            actions.querySelectorAll("button").forEach(button => {
-                button.addEventListener("click", () => {
-                    processRequest(
-                        request.id,
-                        button.dataset.decision
-                    );
-                });
+            const actionButtons = actions.querySelectorAll("button");
+
+            actionButtons[0].addEventListener("click", () => {
+                processRequest(request.id, "Approved");
+            });
+
+            actionButtons[1].addEventListener("click", () => {
+                processRequest(request.id, "Rejected");
             });
         }
 

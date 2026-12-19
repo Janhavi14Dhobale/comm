@@ -59,7 +59,19 @@ def get_requests():
     return response.data
 
 
-# Approve or reject a request through the database function
+# Find a request using its tracking code
+def get_request_by_tracking_code(tracking_code):
+    response = (
+        supabase.table("requests")
+        .select("*, parts(name, supplier, location, price)")
+        .eq("tracking_code", tracking_code.upper())
+        .execute()
+    )
+
+    return response.data[0] if response.data else None
+
+
+# Approve or reject a request
 def process_request(request_id, decision):
     response = supabase.rpc(
         "process_part_request",
