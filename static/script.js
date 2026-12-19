@@ -18,8 +18,10 @@ const icons = {
 
 async function loadParts() {
     const grid = document.getElementById("partsGrid");
+    const resultCount = document.getElementById("resultCount");
 
     grid.innerHTML = "<p>Loading inventory...</p>";
+    resultCount.innerText = "Loading inventory...";
 
     try {
         const response = await fetch("/api/parts");
@@ -28,15 +30,33 @@ async function loadParts() {
             throw new Error("Could not load inventory.");
         }
 
-        parts = await response.json();
+        const data = await response.json();
+
+        console.log("Inventory received from database:", data);
+
+        if (!Array.isArray(data)) {
+            throw new Error("Invalid inventory response.");
+        }
+
+        parts = data;
 
         updateLocationOptions();
-        filterParts();
+
+        // Reset filters on initial loading
+        document.getElementById("searchInput").value = "";
+        document.getElementById("categoryFilter").value = "";
+        document.getElementById("locationFilter").value = "";
+
+        // Display every inventory item immediately
+        displayParts(parts);
+
         updateStats();
 
     } catch (error) {
-        console.error(error);
+        console.error("Inventory loading error:", error);
+
         grid.innerHTML = "<p>Unable to load inventory.</p>";
+        resultCount.innerText = "Inventory loading failed.";
     }
 }
 
@@ -139,8 +159,7 @@ function escapeHTML(value) {
 // -----------------------------------
 
 function updateLocationOptions() {
-    const dropdown =
-        document.getElementById("locationFilter");
+    const dropdown = document.getElementById("locationFilter");
 
     const selected = dropdown.value;
 
@@ -189,7 +208,8 @@ function filterParts() {
         const matchesSearch =
             String(part.name).toLowerCase().includes(search) ||
             String(part.category).toLowerCase().includes(search) ||
-            String(part.supplier).toLowerCase().includes(search);
+            String(part.supplier).toLowerCase().includes(search) ||
+            String(part.location).toLowerCase().includes(search);
 
         const matchesCategory =
             category === "" || part.category === category;
@@ -227,13 +247,11 @@ function updateStats() {
 // -----------------------------------
 
 function openModal() {
-    document.getElementById("inventoryModal").style.display =
-        "flex";
+    document.getElementById("inventoryModal").style.display = "flex";
 }
 
 function closeModal() {
-    document.getElementById("inventoryModal").style.display =
-        "none";
+    document.getElementById("inventoryModal").style.display = "none";
 }
 
 
@@ -244,23 +262,13 @@ function closeModal() {
 async function addPart(event) {
     event.preventDefault();
 
-    const name =
-        document.getElementById("partName").value.trim();
+    const name = document.getElementById("partName").value.trim();
+    const category = document.getElementById("partCategory").value;
+    const supplier = document.getElementById("supplierName").value.trim();
+    const location = document.getElementById("partLocation").value.trim();
 
-    const category =
-        document.getElementById("partCategory").value;
-
-    const supplier =
-        document.getElementById("supplierName").value.trim();
-
-    const location =
-        document.getElementById("partLocation").value.trim();
-
-    const quantityInput =
-        document.getElementById("partQuantity").value;
-
-    const priceInput =
-        document.getElementById("partPrice").value;
+    const quantityInput = document.getElementById("partQuantity").value;
+    const priceInput = document.getElementById("partPrice").value;
 
     const quantity = Number(quantityInput);
     const price = Number(priceInput);
@@ -290,8 +298,7 @@ async function addPart(event) {
         price
     };
 
-    const button =
-        document.getElementById("submitPartBtn");
+    const button = document.getElementById("submitPartBtn");
 
     button.disabled = true;
     button.innerText = "Adding...";
@@ -308,9 +315,7 @@ async function addPart(event) {
         const result = await response.json();
 
         if (!response.ok) {
-            throw new Error(
-                result.error || "Unable to add spare part."
-            );
+            throw new Error(result.error || "Unable to add spare part.");
         }
 
         alert("Spare part added successfully!");
@@ -372,25 +377,20 @@ async function requestPart(id) {
         return;
     }
 
-    const requesterName = prompt(
-        "Enter your factory / shop name:"
-    );
+    const requesterName = prompt("Enter your factory / shop name:");
 
     if (!requesterName || !requesterName.trim()) {
         return;
     }
 
-    const requesterLocation = prompt(
-        "Enter your location:"
-    );
+    const requesterLocation = prompt("Enter your location:");
 
     if (!requesterLocation || !requesterLocation.trim()) {
         return;
     }
 
     const quantityInput = prompt(
-        "How many units do you need? Available: " +
-        part.quantity
+        "How many units do you need? Available: " + part.quantity
     );
 
     if (quantityInput === null) {
@@ -427,9 +427,7 @@ async function requestPart(id) {
         const result = await response.json();
 
         if (!response.ok) {
-            throw new Error(
-                result.error || "Request submission failed."
-            );
+            throw new Error(result.error || "Request submission failed.");
         }
 
         const newRequest = result.request;
@@ -448,8 +446,7 @@ async function requestPart(id) {
                 "\n\nSave this ID to track your request later."
             );
 
-            document.getElementById("trackingInput").value =
-                trackingCode;
+            document.getElementById("trackingInput").value = trackingCode;
 
             await trackRequest();
         }
@@ -495,9 +492,7 @@ async function trackRequest() {
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(
-                data.error || "Unable to find this request."
-            );
+            throw new Error(data.error || "Unable to find this request.");
         }
 
         document.getElementById("trackedCode").innerText =
@@ -523,9 +518,7 @@ async function trackRequest() {
                 ? new Date(data.created_at).toLocaleString("en-IN")
                 : "Not available";
 
-        const statusElement =
-            document.getElementById("trackedStatus");
-
+        const statusElement = document.getElementById("trackedStatus");
         const status = data.status || "Pending";
 
         statusElement.innerText = status.toUpperCase();
@@ -555,19 +548,6 @@ async function trackRequest() {
         button.innerText = "Track Request";
     }
 }
-
-
-// Allow Enter key to track a request
-document.addEventListener("DOMContentLoaded", () => {
-    const trackingInput =
-        document.getElementById("trackingInput");
-
-    trackingInput.addEventListener("keydown", event => {
-        if (event.key === "Enter") {
-            trackRequest();
-        }
-    });
-});
 
 
 // -----------------------------------
@@ -608,9 +588,7 @@ async function processRequest(requestId, decision) {
         const result = await response.json();
 
         if (!response.ok) {
-            throw new Error(
-                result.error || "Unable to process request."
-            );
+            throw new Error(result.error || "Unable to process request.");
         }
 
         alert(
@@ -643,13 +621,9 @@ async function processRequest(requestId, decision) {
 
 function renderRequests() {
     const list = document.getElementById("requestList");
+    const message = document.getElementById("requestMessage");
 
-    const message =
-        document.getElementById("requestMessage");
-
-    const heading = document.querySelector(
-        ".requests-section h2"
-    );
+    const heading = document.querySelector(".requests-section h2");
 
     if (heading) {
         heading.innerText = "Supplier Request Management";
@@ -686,48 +660,29 @@ function renderRequests() {
         item.className = "request-item";
 
         item.innerHTML = `
-            <strong>
-                ${escapeHTML(part.name || "Unknown Part")}
-            </strong>
+            <strong>${escapeHTML(part.name || "Unknown Part")}</strong>
 
-            <p>
-                Request ID: #${Number(request.id)}
-            </p>
+            <p>Request ID: #${Number(request.id)}</p>
 
             <p>
                 Tracking ID:
                 <strong>${escapeHTML(request.tracking_code || "Unavailable")}</strong>
             </p>
 
-            <p>
-                Customer:
-                ${escapeHTML(request.requester_name)}
-            </p>
+            <p>Customer: ${escapeHTML(request.requester_name)}</p>
 
-            <p>
-                Customer Location:
-                ${escapeHTML(request.requester_location)}
-            </p>
+            <p>Customer Location: ${escapeHTML(request.requester_location)}</p>
 
-            <p>
-                Supplier:
-                ${escapeHTML(part.supplier || "Unknown")}
-            </p>
+            <p>Supplier: ${escapeHTML(part.supplier || "Unknown")}</p>
 
-            <p>
-                Supplier Location:
-                ${escapeHTML(part.location || "Unknown")}
-            </p>
+            <p>Supplier Location: ${escapeHTML(part.location || "Unknown")}</p>
 
             <p>
                 Requested Quantity:
                 <strong>${Number(request.quantity)} units</strong>
             </p>
 
-            <p>
-                Submitted:
-                ${escapeHTML(date)}
-            </p>
+            <p>Submitted: ${escapeHTML(date)}</p>
 
             <span class="request-status">
                 ● ${escapeHTML(status)}
@@ -778,9 +733,21 @@ function renderRequests() {
 // -----------------------------------
 
 document.addEventListener("DOMContentLoaded", () => {
+
+    // Load inventory and requests automatically
     loadParts();
     loadRequests();
 
+    // Tracking with Enter key
+    const trackingInput = document.getElementById("trackingInput");
+
+    trackingInput.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            trackRequest();
+        }
+    });
+
+    // Close modal when clicking outside
     const modal = document.getElementById("inventoryModal");
 
     modal.addEventListener("click", event => {
