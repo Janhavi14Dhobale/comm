@@ -1,0 +1,755 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpareLink | Industrial Spare Part Finder</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #172b4d;
+        }
+
+        header {
+            background: #10243e;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 750;
+            letter-spacing: -1px;
+        }
+
+        .logo span {
+            color: #37d6c0;
+        }
+
+        .tagline {
+            color: #c4d2e3;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .header-label {
+            background: #203d5c;
+            padding: 9px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #b9f5eb;
+        }
+
+        .container {
+            width: 86%;
+            max-width: 1250px;
+            margin: 30px auto;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            font-size: 28px;
+            margin-bottom: 7px;
+        }
+
+        .welcome p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 13px;
+            border: 1px solid #e5eaf1;
+            box-shadow: 0 4px 15px rgba(20, 40, 70, 0.04);
+        }
+
+        .stat-card p {
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card h2 {
+            font-size: 29px;
+            color: #10243e;
+        }
+
+        .stat-icon {
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .section-heading h2 {
+            font-size: 21px;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .primary-btn {
+            background: #087f75;
+            color: white;
+            padding: 12px 18px;
+        }
+
+        .primary-btn:hover {
+            background: #06665e;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #dce3ec;
+            border-radius: 8px;
+            outline: none;
+            background: white;
+            color: #243b53;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus {
+            border-color: #087f75;
+            box-shadow: 0 0 0 3px rgba(8, 127, 117, 0.1);
+        }
+
+        .result-count {
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .parts-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .part-card {
+            background: white;
+            border: 1px solid #e5eaf1;
+            border-radius: 13px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(20, 40, 70, 0.04);
+        }
+
+        .part-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .part-icon {
+            font-size: 28px;
+            background: #e9f7f5;
+            padding: 9px;
+            border-radius: 10px;
+        }
+
+        .status {
+            color: #087f60;
+            background: #e6f7ef;
+            padding: 6px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .status.out {
+            color: #b42318;
+            background: #feeceb;
+        }
+
+        .part-card h3 {
+            font-size: 17px;
+            margin-bottom: 5px;
+        }
+
+        .category {
+            color: #087f75;
+            font-size: 12px;
+            font-weight: 650;
+            margin-bottom: 17px;
+        }
+
+        .details {
+            border-top: 1px solid #edf0f5;
+            border-bottom: 1px solid #edf0f5;
+            padding: 13px 0;
+            margin-bottom: 14px;
+        }
+
+        .details p {
+            color: #718096;
+            font-size: 12px;
+            margin: 7px 0;
+        }
+
+        .details strong {
+            color: #344563;
+        }
+
+        .part-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .price {
+            font-size: 18px;
+            font-weight: 750;
+            color: #10243e;
+        }
+
+        .request-btn {
+            background: #102f4f;
+            color: white;
+            padding: 10px 12px;
+            font-size: 12px;
+        }
+
+        .request-btn:hover {
+            background: #087f75;
+        }
+
+        .request-btn:disabled {
+            background: #aab4c0;
+            cursor: not-allowed;
+        }
+
+        .empty-message {
+            display: none;
+            text-align: center;
+            padding: 35px;
+            color: #718096;
+            background: white;
+            border-radius: 12px;
+        }
+
+        /* CUSTOMER TRACKING */
+
+        .tracking-section {
+            margin: 30px 0;
+            background: white;
+            padding: 25px;
+            border: 1px solid #e5eaf1;
+            border-radius: 13px;
+            box-shadow: 0 4px 15px rgba(20, 40, 70, 0.04);
+        }
+
+        .tracking-section h2 {
+            font-size: 21px;
+            margin-bottom: 8px;
+        }
+
+        .tracking-section > p {
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        .tracking-search {
+            display: flex;
+            gap: 10px;
+        }
+
+        .tracking-search input {
+            flex: 1;
+        }
+
+        .tracking-result {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f3f7fa;
+            border-radius: 10px;
+            border: 1px solid #e5eaf1;
+        }
+
+        .tracking-result h3 {
+            margin-bottom: 12px;
+            color: #10243e;
+        }
+
+        .tracking-result p {
+            font-size: 13px;
+            color: #52647a;
+            margin: 9px 0;
+        }
+
+        .tracking-result strong {
+            color: #10243e;
+        }
+
+        .tracking-id {
+            color: #087f75 !important;
+            font-weight: 750;
+            font-size: 16px !important;
+            letter-spacing: 1px;
+        }
+
+        .tracking-status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            margin-top: 10px;
+            font-size: 12px;
+            font-weight: 750;
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .tracking-status.approved {
+            background: #e6f7ef;
+            color: #087f60;
+        }
+
+        .tracking-status.rejected {
+            background: #feeceb;
+            color: #b42318;
+        }
+
+        .tracking-error {
+            display: none;
+            margin-top: 15px;
+            color: #b42318;
+            font-size: 13px;
+        }
+
+        .requests-section {
+            margin-top: 38px;
+            background: white;
+            padding: 23px;
+            border: 1px solid #e5eaf1;
+            border-radius: 13px;
+        }
+
+        .requests-section h2 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .request-message {
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .request-item {
+            padding: 14px;
+            margin-top: 12px;
+            background: #f3f7fa;
+            border-radius: 9px;
+            font-size: 14px;
+        }
+
+        .request-item p {
+            margin-top: 6px;
+            color: #718096;
+            font-size: 12px;
+        }
+
+        .request-status {
+            display: inline-block;
+            margin-top: 8px;
+            color: #087f60;
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 25, 43, 0.65);
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            z-index: 10;
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 27px;
+            border-radius: 14px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 21px;
+        }
+
+        .close-btn {
+            background: transparent;
+            font-size: 25px;
+            color: #718096;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 650;
+            margin-bottom: 7px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .cancel-btn {
+            background: #e9edf2;
+            color: #344563;
+            padding: 12px 17px;
+        }
+
+        .submit-btn {
+            background: #087f75;
+            color: white;
+            padding: 12px 17px;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            margin-top: 40px;
+            background: #10243e;
+            color: #c4d2e3;
+            font-size: 12px;
+        }
+
+        @media (max-width: 900px) {
+            .parts-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 650px) {
+            .container {
+                width: 92%;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .filters {
+                grid-template-columns: 1fr;
+            }
+
+            .parts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome h1 {
+                font-size: 23px;
+            }
+
+            .tracking-search {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div>
+            <div class="logo">Spare<span>Link</span></div>
+            <div class="tagline">Industrial Spare Part Finder & Exchange Platform</div>
+        </div>
+        <div class="header-label">INDUSTRIAL NETWORK</div>
+    </header>
+
+    <main class="container">
+
+        <section class="welcome">
+            <h1>Find the Spare Part You Need.</h1>
+            <p>Discover available industrial spare parts from suppliers and businesses.</p>
+        </section>
+
+        <!-- Dashboard statistics -->
+        <section class="stats">
+            <div class="stat-card">
+                <div class="stat-icon">📦</div>
+                <p>Available Spare Parts</p>
+                <h2 id="totalParts">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🏭</div>
+                <p>Registered Suppliers</p>
+                <h2 id="totalSuppliers">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">📨</div>
+                <p>Part Requests</p>
+                <h2 id="urgentCount">0</h2>
+            </div>
+        </section>
+
+        <!-- Customer request tracking -->
+        <section class="tracking-section">
+            <h2>🔎 Track Your Part Request</h2>
+            <p>Enter the tracking ID you received after submitting your spare-part request.</p>
+
+            <div class="tracking-search">
+                <input
+                    type="text"
+                    id="trackingInput"
+                    placeholder="Enter tracking ID (e.g. SL-A1B2C3D4)"
+                    autocomplete="off"
+                >
+
+                <button
+                    class="primary-btn"
+                    id="trackButton"
+                    onclick="trackRequest()"
+                >
+                    Track Request
+                </button>
+            </div>
+
+            <p class="tracking-error" id="trackingError"></p>
+
+            <div class="tracking-result" id="trackingResult">
+                <h3>Request Details</h3>
+
+                <p class="tracking-id">
+                    Tracking ID: <span id="trackedCode"></span>
+                </p>
+
+                <p>Spare Part: <strong id="trackedPart"></strong></p>
+                <p>Supplier: <strong id="trackedSupplier"></strong></p>
+                <p>Supplier Location: <strong id="trackedLocation"></strong></p>
+                <p>Requested Quantity: <strong id="trackedQuantity"></strong></p>
+                <p>Customer: <strong id="trackedCustomer"></strong></p>
+                <p>Request Date: <strong id="trackedDate"></strong></p>
+
+                <span class="tracking-status" id="trackedStatus"></span>
+            </div>
+        </section>
+
+        <!-- Inventory -->
+        <section>
+            <div class="section-heading">
+                <h2>Available Inventory</h2>
+                <button class="primary-btn" onclick="openModal()">
+                    + Add Inventory
+                </button>
+            </div>
+
+            <div class="filters">
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search by part name or supplier..."
+                    oninput="filterParts()"
+                >
+
+                <select id="categoryFilter" onchange="filterParts()">
+                    <option value="">All Categories</option>
+                    <option value="Bearing">Bearing</option>
+                    <option value="Sensor">Sensor</option>
+                    <option value="Belt">Belt</option>
+                    <option value="Valve">Valve</option>
+                    <option value="Motor">Motor</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <select id="locationFilter" onchange="filterParts()">
+                    <option value="">All Locations</option>
+                </select>
+            </div>
+
+            <p class="result-count" id="resultCount">Loading inventory...</p>
+
+            <div class="parts-grid" id="partsGrid"></div>
+
+            <div class="empty-message" id="emptyMessage">
+                <h3>No spare parts found.</h3>
+                <p>Try changing your search or add a new inventory item.</p>
+            </div>
+        </section>
+
+        <!-- Supplier request management -->
+        <section class="requests-section">
+            <h2>My Part Requests</h2>
+            <p class="request-message" id="requestMessage">
+                Loading requests...
+            </p>
+            <div id="requestList"></div>
+        </section>
+
+    </main>
+
+    <!-- Add inventory modal -->
+    <div class="modal" id="inventoryModal">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h2>Add Spare Part</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+
+            <form id="inventoryForm" onsubmit="addPart(event)">
+
+                <div class="form-group">
+                    <label for="partName">Part Name</label>
+                    <input
+                        type="text"
+                        id="partName"
+                        placeholder="e.g. Industrial Ball Bearing"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="partCategory">Category</label>
+                    <select id="partCategory" required>
+                        <option value="">Select Category</option>
+                        <option value="Bearing">Bearing</option>
+                        <option value="Sensor">Sensor</option>
+                        <option value="Belt">Belt</option>
+                        <option value="Valve">Valve</option>
+                        <option value="Motor">Motor</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="supplierName">Supplier / Business Name</label>
+                    <input
+                        type="text"
+                        id="supplierName"
+                        placeholder="e.g. ABC Industries"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="partLocation">Location</label>
+                    <input
+                        type="text"
+                        id="partLocation"
+                        placeholder="e.g. MIDC, Nagpur"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="partQuantity">Available Quantity</label>
+                    <input
+                        type="number"
+                        id="partQuantity"
+                        min="1"
+                        step="1"
+                        placeholder="Enter quantity"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="partPrice">Price per Unit (₹)</label>
+                    <input
+                        type="number"
+                        id="partPrice"
+                        min="0"
+                        step="0.01"
+                        placeholder="Enter price"
+                        required
+                    >
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="cancel-btn" onclick="closeModal()">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="submit-btn" id="submitPartBtn">
+                        Add Part
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        SpareLink | Connecting Industries, Simplifying Spare Part Discovery.
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
