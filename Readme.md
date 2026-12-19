@@ -53,12 +53,10 @@ available inventory.
 
 ## 5. Technology Stack
 
-  Layer                       Technology
-  --------------------------- -----------------------
-  Frontend                    HTML, CSS, JavaScript
-  Backend                     Python, Flask
-  Database                    Supabase
-  Environment configuration   Python dotenv
+- **Frontend:** HTML, CSS, JavaScript
+- **Backend:** Python and Flask
+- **Database:** Supabase
+- **Environment configuration:** Python dotenv
 
 ## 6. How the System Works
 
@@ -193,5 +191,4 @@ factories reduce avoidable production downtime.
 This project is intended as a prototype for discovering and requesting
 industrial spare parts across a local supplier network. Features and
 setup details may vary depending on the current implementation.
-
 
