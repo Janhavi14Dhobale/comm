@@ -194,13 +194,4 @@ This project is intended as a prototype for discovering and requesting
 industrial spare parts across a local supplier network. Features and
 setup details may vary depending on the current implementation.
 
-## 15. Contributors
 
-Add the project team members' names and roles here.
-
-------------------------------------------------------------------------
-
-**Note:** Before publishing, confirm that the environment-variable names
-in this README match the ones used in your application files. Add a
-`.env.example` file containing placeholder values if the project
-requires environment variables.
